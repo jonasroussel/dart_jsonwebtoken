@@ -1,3 +1,9 @@
+## 3.4.2
+
+- Fix `JWT.verify` accepting a token whose `aud` claim is not a string or a list when `audience` is set
+- `JWT.verify` now rejects non-Map payloads when `audience`, `subject`, `issuer`, `jwtId` or `issueAt` is set
+- Parse an empty `aud` list as a null audience
+
 ## 3.4.1
 
 - Fix `aud` list verification crashing on JSON-decoded tokens (`List<dynamic>` to `List<String>` cast)
