@@ -119,17 +119,10 @@ class JWT {
 
         // aud
         if (audience != null) {
-          if (payload.containsKey('aud')) {
-            if (payload['aud'] is String && payload['aud'] != audience.first) {
-              throw JWTInvalidException('invalid audience');
-            } else if (payload['aud'] is List &&
-                !isListEquals(
-                  List<String>.from(payload['aud'] as List),
-                  audience,
-                )) {
-              throw JWTInvalidException('invalid audience');
-            }
-          } else {
+          final aud = payload['aud'];
+          final isValid = (aud is String && aud == audience.first) ||
+              (aud is List && isListEquals<Object?>(aud, audience));
+          if (!isValid) {
             throw JWTInvalidException('invalid audience');
           }
         }
@@ -164,6 +157,13 @@ class JWT {
           jwtId: payload['jti']?.toString(),
         );
       } else {
+        if (audience != null ||
+            subject != null ||
+            issuer != null ||
+            jwtId != null ||
+            issueAt != null) {
+          throw JWTInvalidException('invalid payload');
+        }
         return JWT(payload);
       }
     } catch (ex, stackTrace) {
@@ -401,7 +401,7 @@ class JWT {
   static Audience? _parseAud(dynamic val) {
     if (val is String) {
       return Audience.one(val);
-    } else if (val is List) {
+    } else if (val is List && val.isNotEmpty) {
       return Audience(List.from(val.map((e) => e.toString())));
     } else {
       return null;

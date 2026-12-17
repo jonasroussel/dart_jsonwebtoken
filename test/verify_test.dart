@@ -96,6 +96,51 @@ void main() {
             throwsA(isA<JWTInvalidException>()),
           );
         });
+
+        for (final aud in <Object?>[
+          123,
+          {'x': 'evil'},
+          true,
+          null,
+          [1, 2],
+        ]) {
+          test('wrong-typed aud $aud fails validation', () {
+            final signed = JWT({'aud': aud}).sign(hsKey, noIssueAt: true);
+
+            expect(
+              () => JWT.verify(signed, hsKey, audience: Audience.one('api')),
+              throwsA(isA<JWTInvalidException>()),
+            );
+          });
+        }
+
+        test('empty aud list is parsed as null audience', () {
+          final signed = JWT({'aud': <String>[]}).sign(hsKey, noIssueAt: true);
+
+          expect(JWT.verify(signed, hsKey).audience, isNull);
+        });
+      });
+
+      group('non-Map payload', () {
+        final signed = JWT('plain text').sign(hsKey);
+
+        test('fails validation when audience is set', () {
+          expect(
+            () => JWT.verify(signed, hsKey, audience: Audience.one('api')),
+            throwsA(isA<JWTInvalidException>()),
+          );
+        });
+
+        test('fails validation when issuer is set', () {
+          expect(
+            () => JWT.verify(signed, hsKey, issuer: 'issuer'),
+            throwsA(isA<JWTInvalidException>()),
+          );
+        });
+
+        test('passes without claim options', () {
+          expect(JWT.verify(signed, hsKey).payload, 'plain text');
+        });
       });
     });
 

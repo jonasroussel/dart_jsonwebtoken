@@ -117,6 +117,12 @@ void main() {
       expect(decoded.audience![1], 'web');
     });
 
+    test('parses empty array audience as null', () {
+      final token = JWT({'aud': <String>[]}).sign(hsKey, noIssueAt: true);
+
+      expect(JWT.decode(token).audience, isNull);
+    });
+
     test('allow string payload with null claims', () {
       final jwt = JWT(
         {'foo': 'bar'},
